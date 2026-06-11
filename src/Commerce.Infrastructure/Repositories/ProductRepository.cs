@@ -1,17 +1,31 @@
 using Commerce.Application.Interfaces;
 using Commerce.Domain.Entities;
+using Commerce.Infrastructure.Database;
 
 namespace Commerce.Infrastructure.Repositories;
 
 public class ProductRepository : IProductRepository
 {
-    private readonly List<Product> _products = new();
+    private AppDbContext _context;
 
-    public List<Product> GetAll() => _products;
+    public ProductRepository(AppDbContext context)
+    {
+        _context = context;
+    }
 
-    public Product? GetById(Guid id) => _products.FirstOrDefault(x => x.Id == id);
+    public List<Product> GetAll() => _context.Products.ToList();
 
-    public void Add(Product product) => _products.Add(product);
+    public Product? GetById(Guid id) => _context.Products.FirstOrDefault(x => x.Id == id);
 
-    public void Remove(Product product) => _products.Remove(product);
+    public void Add(Product product)
+    {
+        _context.Products.Add(product);
+        _context.SaveChanges();
+    }
+
+    public void Remove(Product product)
+    {
+        _context.Products.Remove(product);
+        _context.SaveChanges();
+    }
 }

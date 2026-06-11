@@ -1,421 +1,167 @@
-# .NET Backend Developer Assessment - Product Management API
-
-## Overview
-
-This assessment evaluates your ability to design and implement a secure,
-production-ready RESTful API using modern .NET practices. Expected
-completion time: **4-6 hrs**.
-
-## Problem Statement
-
-Build a **Product Management API** for an e-commerce system that
-demonstrates your knowledge of authentication, authorization, clean
-architecture, and API best practices.
-
-## Business Requirements
-
-Create a system where:
-
-- **Admins** can create, read, update, and delete products
-
-- **Users** can only view products
-
-- All endpoints require authentication
-
-- Product data includes: Name, Description, Price, Category, Stock
-  Quantity
-
-## Data Models & Validation Requirements
-
-### Product Object Structure
-
-> *{*
->
-> *"id": "string (GUID)",*
->
-> *"name": "string",*
->
-> *"description": "string",*
->
-> *"price": "decimal",*
->
-> *"category": "string",*
->
-> *"stockQuantity": "integer",*
->
-> *"createdAt": "datetime",*
->
-> *"updatedAt": "datetime"*
->
-> *}*
-
-### Product Validation Rules
-
-| **Field** | **Rules** | **Example** |
-|----|----|----|
-| **Name** | Required, 3-100 characters, no special chars except spaces and hyphens | "Wireless Mouse" |
-| **Description** | Optional, max 500 characters | "High-precision wireless mouse with ergonomic design" |
-| **Price** | Required, must be \> 0, max 2 decimal places | 29.99 |
-| **Category** | Required, must be from predefined list: Electronics, Clothing, Books, Home, Sports | "Electronics" |
-| **StockQuantity** | Required, must be \>= 0, integer only | 150 |
-
-### User Object Structure
-
-> *{*
->
-> *"id": "string (GUID)",*
->
-> *"email": "string",*
->
-> *"passwordHash": "string",*
->
-> *"role": "string (Admin/User)",*
->
-> *"createdAt": "datetime"*
->
-> *}*
-
-### User Registration Request
-
-> *{*
->
-> *"email": "user@example.com",*
->
-> *"password": "string",*
->
-> *"role": "User"*
->
-> *}*
-
-### User Registration Validation Rules
-
-| **Field** | **Rules** | **Example** |
-|----|----|----|
-| **Email** | Required, valid email format, unique | "<admin@store.com>" |
-| **Password** | Required, min 8 characters, must contain: 1 uppercase, 1 lowercase, 1 number, 1 special character | "SecureP@ss123" |
-| **Role** | Required, must be either "Admin" or "User" | "Admin" |
-
-### Login Request
-
-> *{*
->
-> *"email": "user@example.com",*
->
-> *"password": "string"*
->
-> *}*
-
-### Login Response
-
-> *{*
->
-> *"token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",*
->
-> *"email": "user@example.com",*
->
-> *"role": "User",*
->
-> *"expiresAt": "datetime"*
->
-> *}*
-
-### Validation Error Response Format
-
-When validation fails, return **400 Bad Request** with detailed errors:
-
-> *{*
->
-> *"type": "ValidationError",*
->
-> *"title": "One or more validation errors occurred",*
->
-> *"status": 400,*
->
-> *"errors": {*
->
-> *"Name": \["Product name is required", "Name must be between 3 and 100
-> characters"\],*
->
-> *"Price": \["Price must be greater than 0"\],*
->
-> *"Category": \["Category must be one of: Electronics, Clothing, Books,
-> Home, Sports"\]*
->
-> *}*
->
-> *}*
-
-## Functional Requirements
-
-1\. Authentication Endpoints
-
-**POST /api/auth/register**
-
-- Request: User registration object
-
-- Response: 201 Created with user details (exclude password)
-
-- Validation: Email format, password strength, unique email
-
-- Example Response:
+# Commerce API
 
-> *{*
->
-> *"id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",*
->
-> *"email": "admin@store.com",*
->
-> *"role": "Admin",*
->
-> *"createdAt": "2025-01-15T10:30:00Z"*
->
-> *}*
+A .NET Web API implementing a Product Management system with JWT authentication, role-based authorization, validation, and Clean Architecture principles.
 
-**POST /api/auth/login**
+## Key Features
 
-- Request: Login credentials
+- JWT Authentication
+    - Secure login & token-based access
+- Role-Based Authorization
+    - Admin → full CRUD
+    - User → read-only
+- Product Management APIs
+    - Create, Read, Update, Delete
+- Pagination Support
+    - Efficient data retrieval with metadata
+- Validation
+    - Implemented with FluentValidation
+- Global Error Handling
+    - Centralized middleware for consistent responses
+- In-Memory Storage
+    - Simplified for demonstration (no DB dependency)
+- Unit Testing
+    - Covers services and validation logic
 
-- Response: 200 OK with JWT token
 
-- Error: 401 if credentials invalid
+## Architecture
 
-2\. Product Management Endpoints
+```
+src/
+│
+├── Commerce.API            → Controllers, Middleware
+├── Commerce.Application    → Services, DTOs, Interfaces, Validators
+├── Commerce.Domain         → Entities, Enums
+└── Commerce.Infrastructure → Repositories, Auth (JWT)
+```
 
-**GET /api/products**
+The project follows Clean Architecture to ensure separation of concerns and maintainability.
 
-- Query params: page (default: 1), pageSize (default: 10, max: 100)
+```
+API Layer          -> Controllers, Middleware
+Application Layer  -> Business Logic, DTOs, Validators
+Domain Layer       -> Entities
+Infrastructure     -> Repositories, JWT Auth
+```
 
-- Response: 200 OK with paginated product list
+## Design Decisions
 
-- Example Response:
+### DTO-Based API Contract
 
-> *{*
->
-> *"data": \[*
->
-> *{*
->
-> *"id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",*
->
-> *"name": "Wireless Mouse",*
->
-> *"description": "High-precision wireless mouse",*
->
-> *"price": 29.99,*
->
-> *"category": "Electronics",*
->
-> *"stockQuantity": 150,*
->
-> *"createdAt": "2025-01-15T10:30:00Z",*
->
-> *"updatedAt": "2025-01-15T10:30:00Z"*
->
-> *}*
->
-> *\],*
->
-> *"page": 1,*
->
-> *"pageSize": 10,*
->
-> *"totalCount": 1,*
->
-> *"totalPages": 1*
->
-> *}*
+- Controllers use DTOs instead of domain entities
+- Prevents over-posting and improves API safety
 
-**GET /api/products/{id}**
+### Manual Validation with FluentValidation
 
-- Response: 200 OK with product details
+- Validators are implemented using FluentValidation
+- Validation is invoked explicitly in controllers
+- Validation errors are handled centrally via middleware
 
-- Error: 404 if product not found
+### Centralized Exception Handling
 
-**POST /api/products** (Admin only)
+Middleware (ExceptionMiddleware) ensures:
 
-- Request: Product object (without id, createdAt, updatedAt)
+- Consistent error responses
+- Proper HTTP status codes
+- Logging of all exceptions
 
-- Response: 201 Created with full product object
+### In-Memory Repositories
 
-- Validation: Apply all product validation rules
+- Used for simplicity and faster setup
+- Registered as Singleton to maintain state during runtime
 
-- Error: 403 if User role attempts this
+### Dependency Injection
 
-**PUT /api/products/{id}** (Admin only)
+Interface-based DI for:
 
-- Request: Product object (id in URL, update fields in body)
+- Services
+- Repositories
+- JWT service
 
-- Response: 200 OK with updated product
 
-- Validation: Apply all product validation rules
+Improves testability and decoupling
 
-- Error: 404 if product not found, 403 if User role
+# Setup Instructions
 
-**DELETE /api/products/{id}** (Admin only)
+## Prerequisites
 
-- Response: 204 No Content
+- .NET SDK (8+ recommended)
 
-- Error: 404 if product not found, 403 if User role
+## Clone and Run
 
-3\. Error Handling
+```
+git clone https://github.com/Soumil-Bhattacharya/Quic-Commerce.git
+cd Quic-Commerce
+dotnet restore
+dotnet run --project src/Commerce.API
+```
 
-Implement proper HTTP status codes:
+## Access Swagger
 
-- **400 Bad Request**: Validation failures with detailed error messages
+Open in browser: http://localhost:5270/swagger
 
-- **401 Unauthorized**: Missing/invalid/expired JWT token
+## Default Users
 
-- **403 Forbidden**: Valid token but insufficient permissions
 
-- **404 Not Found**: Resource doesn't exist
+| Role  | Email           | Password  |
+|-------|-----------------|-----------|
+| Admin | admin@store.com | Admin@123 |
+| User  | user@store.com  | User@123  |
 
-- **500 Internal Server Error**: Unexpected errors
+## Steps
 
-## Technical Requirements
+1. POST /api/auth/login
+2. Copy token from response
+3. Click Authorize in Swagger
+4. Enter:
 
-Must Have:
+```
+Bearer <token>
+```
 
-1.  **.NET 8 or .NET 10** with ASP.NET Core Web API
+## API Endpoints
 
-2.  **Clean Architecture** (separate layers: API, Application, Domain,
-    Infrastructure)
+Products
 
-3.  **JWT Authentication** with role-based authorization
+| Method | Endpoint           | Access        |
+|--------|--------------------|---------------|
+| GET    | /api/products      | Authenticated |
+| GET    | /api/products/{id} | Authenticated |
+| POST   | /api/products      | Admin         |
+| PUT    | /api/products/{id} | Admin         |
+| DELETE | /api/products/{id} | Admin         |
 
-4.  **Repository Pattern** for data access
 
-5.  **Dependency Injection** throughout the application
+## Pagination
 
-6.  **In-Memory Data Storage** (no database required - use in-memory
-    collections or EF Core InMemory provider)
+```
+GET /api/products?page=1&pageSize=10
+```
 
-7.  **Password Hashing** (use BCrypt, PBKDF2, or built-in ASP.NET Core
-    Identity hashing)
+Response format:
 
-8.  **Swagger/OpenAPI** documentation with JWT authentication support
+```json
+{
+  "data": [...],
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 0,
+  "totalPages": 0
+}
 
-9.  **Input Validation** using FluentValidation or Data Annotations -
-    implement ALL validation rules specified above
+```
 
-10. **File-Based Logging** - Log requests, errors, and important
-    operations to local disk files
+## Error Handling
 
-11. **Unit Tests** for at least 2-3 service layer methods including
-    validation scenarios
+Handled via global middleware.
 
-### Nice to Have (Stretch Goals):
+| Code | Scenario          |
+|------|-------------------|
+| 400  | Validation errors |
+| 401  | Unauthorized      |
+| 403  | Forbidden         |
+| 404  | Not Found         |
+| 500  | Server Error      |
 
-- Response caching for GET endpoints
+## Running Tests
 
-- Global exception handling middleware
 
-- API versioning (v1)
-
-- Structured logging with Serilog to file
-
-- Integration tests
-
-- Custom validation attributes
-
-- **Dockerfile**
-
-## Evaluation Criteria
-
-You will be assessed on:
-
-| **Criterion** | **Weight** | **Focus Areas** |
-|----|----|----|
-| **Architecture & Design** | 25% | Clean separation of concerns, SOLID principles, proper layering |
-| **Security Implementation** | 20% | JWT implementation, password hashing, authorization logic |
-| **Code Quality** | 20% | Readability, naming conventions, DRY principle, error handling |
-| **API Design** | 15% | RESTful conventions, appropriate HTTP methods/status codes, proper validation |
-| **Documentation** | 10% | Swagger configuration, README with setup instructions, code comments |
-| **Testing** | 10% | Unit test coverage, validation test cases, test quality and assertions |
-
-### Deliverables
-
-1.  **Source Code**
-
-    - Complete Visual Studio solution/project structure
-
-    - All source files organized by architectural layer
-
-    - Validation logic properly implemented
-
-2.  **README.md** including:
-
-    - Project description and architecture overview
-
-    - Prerequisites (SDK version, tools)
-
-    - Step-by-step setup/run instructions
-
-    - How to test authentication flow
-
-    - API endpoint usage examples with sample payloads
-
-    - Location of log files
-
-    - List of validation rules implemented
-
-3.  **Swagger Documentation**
-
-    - Accessible at /swagger when running
-
-    - Configured for JWT bearer token authentication
-
-    - Include example request/response bodies for all endpoints
-
-    - Document validation rules in schema descriptions
-
-4.  **Sample Data**
-
-    - Seed at least one Admin user: admin@store.com / Admin@123
-
-    - Seed at least one User: user@store.com / User@123
-
-    - Seed 3-5 sample products across different categories
-
-    - Include all credentials in README for testing
-
-5.  **Log Files**
-
-    - Application should generate log files in a /logs directory
-
-    - Logs should capture: API requests, authentication attempts,
-      validation failures, errors, CRUD operations
-
-Getting Started Tips
-
-1.  Start with the domain models (Product, User entities) with
-    validation attributes
-
-2.  Implement validation logic early (FluentValidation recommended)
-
-3.  Implement authentication before authorization
-
-4.  Use in-memory collections or EF Core InMemory provider (no database
-    setup needed)
-
-5.  Configure file logging early (ILogger or Serilog)
-
-6.  Test validation scenarios in Swagger as you build
-
-7.  Write unit tests for validation logic
-
-8.  Don't over-engineer - focus on demonstrating core concepts clearly
-
-9.  Dockerfile is optional - only attempt if time permits
-
-Submission
-
-Provide a ZIP file containing the complete solution
-
-**Ensure the application runs successfully on first attempt with clear
-setup instructions.**
-
-------------------------------------------------------------------------
-
-Good luck! Focus on demonstrating solid fundamentals, especially proper
-validation and error handling. **Remember: No database setup required -
-keep it simple with in-memory storage.**

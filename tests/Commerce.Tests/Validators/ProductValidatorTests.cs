@@ -11,7 +11,7 @@ public class ProductValidatorTests
     {
         var validator = new ProductValidator();
 
-        var dto = new CreateProductDto
+        var dto = new ProductDto
         {
             Name = "Item",
             Price = 10,

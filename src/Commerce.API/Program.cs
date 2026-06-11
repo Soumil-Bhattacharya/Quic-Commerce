@@ -12,20 +12,24 @@ using Microsoft.OpenApi;
 using Serilog;
 using Serilog.Core;
 using FluentValidation;
+using Commerce.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 
 
 
-Logger logger = new LoggerConfiguration()
-    .WriteTo.Console()
-    .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
-    .CreateLogger();
+// Logger logger = new LoggerConfiguration()
+//     .WriteTo.Console()
+//     .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
+//     .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
 
+// In-memory Database
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseInMemoryDatabase("Commerce.Database"));
+
 // Logging
 builder.Host.UseSerilog();
-
-// Services
 builder.Services.AddSerilog((services, lc) => lc.ReadFrom.Configuration(builder.Configuration));
 
 builder.Services.AddControllers();
@@ -51,8 +55,8 @@ builder.Services.AddSwaggerGen(config =>
 // DI
 
 // Repositories
-builder.Services.AddSingleton<IProductRepository, ProductRepository>();
-builder.Services.AddSingleton<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 // Services 
 builder.Services.AddScoped<IProductService, ProductService>();

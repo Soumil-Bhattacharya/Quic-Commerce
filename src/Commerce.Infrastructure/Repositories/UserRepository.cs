@@ -1,22 +1,28 @@
 using Commerce.Application.Interfaces;
 using Commerce.Domain.Entities;
+using Commerce.Infrastructure.Database;
 using Microsoft.AspNetCore.Identity;
 
 namespace Commerce.Infrastructure.Repositories;
 
 public class UserRepository : IUserRepository
 {
-    private static List<User> _users = new();
+    private AppDbContext _context;
+
 
     public User? GetByEmail(string email) =>
-        _users.FirstOrDefault(x => x.Email == email);
+        _context.Users.FirstOrDefault(x => x.Email == email);
 
-    public void Add(User user) => _users.Add(user);
+    public void Add(User user) {
+        _context.Users.Add(user);
+        _context.SaveChanges();
+    }
 
-    public List<User> GetAll() => _users;
+    public List<User> GetAll() => _context.Users.ToList();
 
-    public UserRepository()
+    public UserRepository(AppDbContext context)
     {
+        _context = context;
 
         var hasher = new PasswordHasher<User>();
 
@@ -34,8 +40,8 @@ public class UserRepository : IUserRepository
         };
         user.PasswordHash = hasher.HashPassword(user, "User@123");
 
-        _users.Add(admin);
-        _users.Add(user);
-
+        _context.Users.Add(admin);
+        _context.Users.Add(user);
+        _context.SaveChanges();
     }
 }

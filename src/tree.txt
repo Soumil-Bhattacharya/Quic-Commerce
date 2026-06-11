@@ -1,0 +1,86 @@
+Folder PATH listing for volume Windows
+Volume serial number is 00000085 9429:36E4
+C:.
+|   .gitignore
+|   Quic-Commerce.slnx
+|   README.md
+|   
++---src
+|   |   tree.txt
+|   |   
+|   +---Commerce.API
+|   |   |   appsettings.Development.json
+|   |   |   appsettings.json
+|   |   |   Commerce.API.csproj
+|   |   |   Commerce.API.http
+|   |   |   Program.cs
+|   |   |   
+|   |   +---Controllers
+|   |   |       AuthController.cs
+|   |   |       ProductsController.cs
+|   |   |       
+|   |   +---Extensions
+|   |   +---Middleware
+|   |   |       ExceptionMiddleware.cs
+|   |   |       
+|   |   \---Properties
+|   |           launchSettings.json
+|   |           
+|   +---Commerce.Application
+|   |   |   Commerce.Application.csproj
+|   |   |   
+|   |   |               
+|   |   +---DTOs
+|   |   |       AuthDtos.cs
+|   |   |       CreateProductDto.cs
+|   |   |       PagedResult.cs
+|   |   |       
+|   |   +---Interfaces
+|   |   |       IAuthService.cs
+|   |   |       IJwtService.cs
+|   |   |       IProductRepository.cs
+|   |   |       IProductService.cs
+|   |   |       IUserRepository.cs
+|   |   |       IUserService.cs
+|   |   |       
+|   |   |                   
+|   |   +---Services
+|   |   |       AuthService.cs
+|   |   |       ProductService.cs
+|   |   |       
+|   |   \---Validators
+|   |           ProductValidator.cs
+|   |           RegisterValidator.cs
+|   |           
+|   +---Commerce.Domain
+|   |   |   Commerce.Domain.csproj
+|   |   |   
+|   |   +---Entities
+|   |   |       Product.cs
+|   |   |       User.cs
+|   |   |       
+|   |   +---Enums
+|   \---Commerce.Infrastructure
+|       |   Commerce.Infrastructure.csproj
+|       |   
+|       +---Auth
+|       |       JwtService.cs
+|       |       
+|       |               
+|       +---Logging
+|       |                   
+|       \---Repositories
+|               ProductRepository.cs
+|               UserRepository.cs
+|               
+\---tests
+    \---Commerce.Tests
+        |   Commerce.Tests.csproj
+        |   
+        +---Services
+        |       AuthServiceTests.cs
+        |       ProductServiceTests.cs
+        |       
+        \---Validators
+                ProductValidatorTests.cs
+                

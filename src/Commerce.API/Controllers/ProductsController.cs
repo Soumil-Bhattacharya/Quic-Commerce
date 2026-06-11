@@ -13,9 +13,9 @@ namespace Commerce.API.Controllers;
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _service;
-    private IValidator<CreateProductDto> _validator;
+    private IValidator<ProductDto> _validator;
 
-    public ProductsController(IProductService service, IValidator<CreateProductDto> validator)
+    public ProductsController(IProductService service, IValidator<ProductDto> validator)
     {
         _service = service;
         _validator = validator;
@@ -33,7 +33,7 @@ public class ProductsController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create(CreateProductDto productDto)
+    public async Task<IActionResult> Create(ProductDto productDto)
     {
         await _validator.ValidateAndThrowAsync(productDto);
 
@@ -67,7 +67,7 @@ public class ProductsController : ControllerBase
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Update(Guid id, CreateProductDto dto)
+    public async Task<IActionResult> Update(Guid id, ProductDto dto)
     {
         var validationResult = await _validator.ValidateAsync(dto);
 

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Commerce.Application.DTOs;
 
-public class CreateProductDto
+public class ProductDto
 {
     [Required]
     public string Name { get; set; } = string.Empty;

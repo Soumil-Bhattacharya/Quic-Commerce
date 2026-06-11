@@ -1,0 +1,70 @@
+using FluentAssertions;
+using Commerce.Application.Services;
+using Commerce.Infrastructure.Repositories;
+using Commerce.Domain.Entities;
+
+namespace Commerce.Tests.Services;
+
+public class ProductServiceTests
+{
+
+    private ProductService _service;
+    public ProductServiceTests()
+    {
+        var repo = new ProductRepository();
+        _service = new ProductService(repo);
+    }
+    [Fact]
+    public async Task Should_Return_Empty_When_No_Products()
+    {
+
+        var result = await _service.GetAllAsync(1, 10);
+
+        result.Data.Should().BeEmpty();
+        result.TotalCount.Should().Be(0);
+        result.TotalPages.Should().Be(0);
+    }
+    [Fact]
+    public async Task Should_Return_Correct_TotalPages()
+    {
+
+        for (int i = 0; i < 25; i++)
+        {
+            await _service.CreateAsync(new Product
+            {
+                Name = $"Item {i}",
+                Price = 10,
+                Category = "Electronics",
+                StockQuantity = 1
+            });
+        }
+
+        var result = await _service.GetAllAsync(1, 10);
+
+        result.TotalPages.Should().Be(3);
+    }
+    [Fact]
+    public async Task Should_Return_Product_When_Found()
+    {
+
+        var created = await _service.CreateAsync(new Product
+        {
+            Name = "Test",
+            Price = 10,
+            Category = "Electronics"
+        });
+
+        var result = await _service.GetByIdAsync(created.Id);
+
+        result.Should().NotBeNull();
+        result!.Id.Should().Be(created.Id);
+    }
+    [Fact]
+    public async Task Should_Return_Null_When_Product_Not_Found()
+    {
+        var result = await _service.GetByIdAsync(Guid.NewGuid());
+
+        result.Should().BeNull();
+    }
+
+}

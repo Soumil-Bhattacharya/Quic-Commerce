@@ -1,6 +1,7 @@
 using Commerce.Application.DTOs;
 using Commerce.Application.Validators;
 using FluentAssertions;
+using FluentValidation.Results;
 
 namespace Commerce.Tests.Validators;
 
@@ -19,7 +20,7 @@ public class ProductValidatorTests
             StockQuantity = 1
         };
 
-        var result = validator.Validate(dto);
+        ValidationResult result = validator.Validate(dto);
 
         result.IsValid.Should().BeFalse();
     }

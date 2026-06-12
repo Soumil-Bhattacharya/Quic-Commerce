@@ -27,7 +27,7 @@ public class ExceptionMiddleware
 
             context.Response.ContentType = "application/json";
 
-            var statusCode = ex switch
+            HttpStatusCode statusCode = ex switch
             {
                 ApplicationException => HttpStatusCode.BadRequest,
                 ValidationException => HttpStatusCode.BadRequest,

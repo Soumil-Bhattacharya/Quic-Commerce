@@ -23,14 +23,14 @@ public class AuthController : ControllerBase
     {
         await _registerValidator.ValidateAndThrowAsync<RegisterRequest>(request);
 
-        var result = await _auth.RegisterAsync(request);
+        RegisterResponse result = await _auth.RegisterAsync(request);
         return Created("", result);
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var result = await _auth.LoginAsync(request);
+        LoginResponse? result = await _auth.LoginAsync(request);
 
         if (result == null)
             return Unauthorized();

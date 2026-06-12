@@ -19,7 +19,7 @@ public class JwtService : IJwtService
 
     public string GenerateToken(User user)
     {
-        var claims = new[]
+        Claim[] claims = new[]
         {
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Role, user.Role)

@@ -22,15 +22,17 @@ Logger logger = new LoggerConfiguration()
     .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
     .CreateLogger();
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // In-memory Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseInMemoryDatabase("Commerce.Database"));
 
 // Logging
-builder.Host.UseSerilog();
-// builder.Services.AddSerilog((services, lc) => lc.ReadFrom.Configuration(builder.Configuration));
+builder.Services.AddSerilog((services, lc) => lc
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext());
+// builder.Host.UseSerilog();
 
 builder.Services.AddControllers();
 
@@ -109,7 +111,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddValidatorsFromAssemblyContaining<ProductValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();

@@ -15,8 +15,8 @@ public class ProductService : IProductService
 
     public Task<PagedResult<Product>> GetAllAsync(int page, int pageSize)
     {
-        var all = _repo.GetAll();
-        var data = all.Skip((page - 1) * pageSize)
+        List<Product> all = _repo.GetAll();
+        IEnumerable<Product> data = all.Skip((page - 1) * pageSize)
             .Take(pageSize);
 
         int totalCount = all.Count;
@@ -44,7 +44,7 @@ public class ProductService : IProductService
 
     public Task<Product?> UpdateAsync(Guid id, Product updated)
     {
-        var existing = _repo.GetById(id);
+        Product? existing = _repo.GetById(id);
         if (existing == null) return Task.FromResult<Product?>(null);
 
         existing.Name = updated.Name;
@@ -59,7 +59,7 @@ public class ProductService : IProductService
 
     public Task<bool> DeleteAsync(Guid id)
     {
-        var product = _repo.GetById(id);
+        Product? product = _repo.GetById(id);
         if (product == null) return Task.FromResult(false);
 
         _repo.Remove(product);

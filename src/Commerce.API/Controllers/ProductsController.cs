@@ -2,6 +2,7 @@ using Commerce.Application.DTOs;
 using Commerce.Application.Interfaces;
 using Commerce.Domain.Entities;
 using FluentValidation;
+using FluentValidation.Results;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +27,7 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> GetAll(int page = 1, int pageSize = 10)
     {
         pageSize = (int)Math.Min(pageSize, 100);
-        var result = await _service.GetAllAsync(page, pageSize);
+        PagedResult<Product> result = await _service.GetAllAsync(page, pageSize);
 
         return Ok(result);
     }
@@ -69,7 +70,7 @@ public class ProductsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(Guid id, ProductDto dto)
     {
-        var validationResult = await _validator.ValidateAsync(dto);
+        ValidationResult validationResult = await _validator.ValidateAsync(dto);
 
         if (!validationResult.IsValid)
             throw new ValidationException(validationResult.Errors);
@@ -83,7 +84,7 @@ public class ProductsController : ControllerBase
             StockQuantity = dto.StockQuantity
         };
 
-        var updated = await _service.UpdateAsync(id, product);
+        Product? updated = await _service.UpdateAsync(id, product);
 
         if (updated == null)
             throw new KeyNotFoundException("Product not found");

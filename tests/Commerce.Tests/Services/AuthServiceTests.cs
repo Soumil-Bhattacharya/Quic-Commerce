@@ -17,7 +17,7 @@ public class AuthServiceTests
     // Helper method
     private AppDbContext CreateDbContext()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
         return new AppDbContext(options);
@@ -26,7 +26,7 @@ public class AuthServiceTests
     [Fact]
     public async Task Should_Throw_When_Email_Already_Exists()
     {
-        using var context = CreateDbContext();
+        using AppDbContext context = CreateDbContext();
         var jwtMock = new Mock<IJwtService>();
         var repo = new UserRepository(context);
         jwtMock.Setup(j => j.GenerateToken(It.IsAny<User>()))
@@ -53,14 +53,14 @@ public class AuthServiceTests
     [Fact]
     public async Task Should_Return_Null_For_Invalid_Email()
     {
-        using var context = CreateDbContext();
+        using AppDbContext context = CreateDbContext();
         var jwtMock = new Mock<IJwtService>();
         var repo = new UserRepository(context);
         jwtMock.Setup(j => j.GenerateToken(It.IsAny<User>()))
             .Returns("fake-token");
 
         var service = new AuthService(repo, jwtMock.Object);
-        var result = await service.LoginAsync(new()
+        LoginResponse? result = await service.LoginAsync(new()
         {
             Email = "notfound@test.com",
             Password = "Test@123"

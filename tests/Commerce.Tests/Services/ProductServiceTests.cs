@@ -1,3 +1,4 @@
+using Commerce.Application.DTOs;
 using Commerce.Application.Services;
 using Commerce.Domain.Entities;
 using Commerce.Infrastructure.Database;
@@ -14,7 +15,7 @@ public class ProductServiceTests
     // Helper method
     private AppDbContext CreateDbContext()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>()
+        DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
         return new AppDbContext(options);
@@ -32,7 +33,7 @@ public class ProductServiceTests
     public async Task Should_Return_Empty_When_No_Products()
     {
 
-        var result = await _service.GetAllAsync(1, 10);
+        PagedResult<Product> result = await _service.GetAllAsync(1, 10);
 
         result.Data.Should().BeEmpty();
         result.TotalCount.Should().Be(0);
@@ -53,7 +54,7 @@ public class ProductServiceTests
             });
         }
 
-        var result = await _service.GetAllAsync(1, 10);
+        PagedResult<Product> result = await _service.GetAllAsync(1, 10);
 
         result.TotalPages.Should().Be(3);
     }
@@ -61,14 +62,14 @@ public class ProductServiceTests
     public async Task Should_Return_Product_When_Found()
     {
 
-        var created = await _service.CreateAsync(new Product
+        Product created = await _service.CreateAsync(new Product
         {
             Name = "Test",
             Price = 10,
             Category = "Electronics"
         });
 
-        var result = await _service.GetByIdAsync(created.Id);
+        Product? result = await _service.GetByIdAsync(created.Id);
 
         result.Should().NotBeNull();
         result!.Id.Should().Be(created.Id);
@@ -76,7 +77,7 @@ public class ProductServiceTests
     [Fact]
     public async Task Should_Return_Null_When_Product_Not_Found()
     {
-        var result = await _service.GetByIdAsync(Guid.NewGuid());
+        Product? result = await _service.GetByIdAsync(Guid.NewGuid());
 
         result.Should().BeNull();
     }

@@ -19,7 +19,7 @@ public class AuthService : IAuthService
 
     public Task<RegisterResponse> RegisterAsync(RegisterRequest req)
     {
-        var existing = _repo.GetByEmail(req.Email);
+        User? existing = _repo.GetByEmail(req.Email);
         if (existing != null)
             throw new ApplicationException("User already exists");
 
@@ -43,11 +43,11 @@ public class AuthService : IAuthService
 
     public Task<LoginResponse?> LoginAsync(LoginRequest req)
     {
-        var user = _repo.GetByEmail(req.Email);
+        User? user = _repo.GetByEmail(req.Email);
         if (user == null)
             return Task.FromResult<LoginResponse?>(null);
 
-        var result = _hasher.VerifyHashedPassword(
+        PasswordVerificationResult result = _hasher.VerifyHashedPassword(
             user, user.PasswordHash, req.Password);
 
         if (result == PasswordVerificationResult.Failed)

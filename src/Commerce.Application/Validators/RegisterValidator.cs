@@ -1,5 +1,5 @@
-using FluentValidation;
 using Commerce.Application.DTOs;
+using FluentValidation;
 
 namespace Commerce.Application.Validators;
 

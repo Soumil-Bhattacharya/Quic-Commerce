@@ -9,11 +9,11 @@ public class UserRepository : IUserRepository
 {
     private AppDbContext _context;
 
-
     public User? GetByEmail(string email) =>
         _context.Users.FirstOrDefault(x => x.Email == email);
 
-    public void Add(User user) {
+    public void Add(User user)
+    {
         _context.Users.Add(user);
         _context.SaveChanges();
     }

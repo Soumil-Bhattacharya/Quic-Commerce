@@ -4,6 +4,6 @@ namespace Commerce.Application.Interfaces;
 
 public interface IAuthService
 {
-    Task<object> RegisterAsync(RegisterRequest request);
-    Task<object?> LoginAsync(LoginRequest request);
+    Task<RegisterResponse> RegisterAsync(RegisterRequest request);
+    Task<LoginResponse?> LoginAsync(LoginRequest request);
 }

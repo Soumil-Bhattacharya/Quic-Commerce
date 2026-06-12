@@ -1,42 +1,46 @@
+using Commerce.Application.DTOs;
+using Commerce.Application.Interfaces;
 using Commerce.Application.Services;
-using Commerce.Infrastructure.Auth;
+using Commerce.Domain.Entities;
+using Commerce.Infrastructure.Database;
 using Commerce.Infrastructure.Repositories;
-using Microsoft.Extensions.Configuration;
 using FluentAssertions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 
 namespace Commerce.Tests.Services;
 
 public class AuthServiceTests
 {
-    private AuthService _service;
 
-    public AuthServiceTests()
+    // Helper method
+    private AppDbContext CreateDbContext()
     {
-        var settings = new Dictionary<string, string>
-        {
-            {"Jwt:Key", "SuperSuperSecretKey1234567890VerySecureKey" }
-        };
-
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(settings!)
-            .Build();
-        
-        var jwt = new JwtService(config);
-        var repo = new UserRepository();
-
-        _service = new AuthService(repo, jwt);
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new AppDbContext(options);
     }
+
     [Fact]
     public async Task Should_Throw_When_Email_Already_Exists()
     {
-        await _service.RegisterAsync(new()
+        using var context = CreateDbContext();
+        var jwtMock = new Mock<IJwtService>();
+        var repo = new UserRepository(context);
+        jwtMock.Setup(j => j.GenerateToken(It.IsAny<User>()))
+            .Returns("fake-token");
+
+        var service = new AuthService(repo, jwtMock.Object);
+        _ = await service.RegisterAsync(new RegisterRequest
         {
             Email = "duplicate@test.com",
             Password = "Test@123",
             Role = "User"
         });
 
-        Func<Task> action = async () => await _service.RegisterAsync(new()
+        Func<Task> action = async () => await service.RegisterAsync(new RegisterRequest
         {
             Email = "duplicate@test.com",
             Password = "Test@123",
@@ -49,7 +53,14 @@ public class AuthServiceTests
     [Fact]
     public async Task Should_Return_Null_For_Invalid_Email()
     {
-        var result = await _service.LoginAsync(new()
+        using var context = CreateDbContext();
+        var jwtMock = new Mock<IJwtService>();
+        var repo = new UserRepository(context);
+        jwtMock.Setup(j => j.GenerateToken(It.IsAny<User>()))
+            .Returns("fake-token");
+
+        var service = new AuthService(repo, jwtMock.Object);
+        var result = await service.LoginAsync(new()
         {
             Email = "notfound@test.com",
             Password = "Test@123"
@@ -60,22 +71,35 @@ public class AuthServiceTests
     [Fact]
     public async Task Should_Generate_Token_On_Login()
     {
-        await _service.RegisterAsync(new()
-        {
-            Email = "token@test.com",
-            Password = "Test@123",
-            Role = "User"
-        });
 
-        var result = await _service.LoginAsync(new()
+        var userRepoMock = new Mock<IUserRepository>();
+        var jwtMock = new Mock<IJwtService>();
+
+        var hasher = new PasswordHasher<User>();
+
+        var user = new User
         {
-            Email = "token@test.com",
+            Email = "test@test.com",
+            Role = "User"
+        };
+
+        user.PasswordHash = hasher.HashPassword(user, "Test@123");
+
+        userRepoMock.Setup(r => r.GetByEmail("test@test.com"))
+                    .Returns(user);
+
+        jwtMock.Setup(j => j.GenerateToken(It.IsAny<User>()))
+               .Returns("fake-token");
+
+        var service = new AuthService(userRepoMock.Object, jwtMock.Object);
+
+        LoginResponse? result = await service.LoginAsync(new LoginRequest
+        {
+            Email = "test@test.com",
             Password = "Test@123"
         });
 
-        result.Should().NotBeNull();
-
-        var tokenProp = result!.GetType().GetProperty("token");
-        tokenProp.Should().NotBeNull();
+        result.Token.Should().NotBeNull();
+        result.Token.Should().NotBeNull();
     }
 }

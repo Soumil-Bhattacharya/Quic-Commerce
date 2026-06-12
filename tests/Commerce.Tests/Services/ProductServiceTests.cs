@@ -1,17 +1,31 @@
-using FluentAssertions;
 using Commerce.Application.Services;
-using Commerce.Infrastructure.Repositories;
 using Commerce.Domain.Entities;
+using Commerce.Infrastructure.Database;
+using Commerce.Infrastructure.Repositories;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 
 namespace Commerce.Tests.Services;
 
 public class ProductServiceTests
 {
 
+    // Helper method
+    private AppDbContext CreateDbContext()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new AppDbContext(options);
+    }
+
     private ProductService _service;
+    private AppDbContext _context;
     public ProductServiceTests()
     {
-        var repo = new ProductRepository();
+        _context = CreateDbContext();
+        var repo = new ProductRepository(_context);
         _service = new ProductService(repo);
     }
     [Fact]

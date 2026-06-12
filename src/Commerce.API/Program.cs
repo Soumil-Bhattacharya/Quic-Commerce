@@ -1,26 +1,26 @@
 using System.Text;
+using Commerce.API.Middleware;
 using Commerce.Application.Interfaces;
 using Commerce.Application.Services;
 using Commerce.Application.Validators;
 using Commerce.Infrastructure.Auth;
+using Commerce.Infrastructure.Database;
 using Commerce.Infrastructure.Repositories;
-using Commerce.API.Middleware;
-using Microsoft.AspNetCore.Mvc;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
 using Serilog.Core;
-using FluentValidation;
-using Commerce.Infrastructure.Database;
-using Microsoft.EntityFrameworkCore;
 
 
 
-// Logger logger = new LoggerConfiguration()
-//     .WriteTo.Console()
-//     .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
-//     .CreateLogger();
+Logger logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +30,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Logging
 builder.Host.UseSerilog();
-builder.Services.AddSerilog((services, lc) => lc.ReadFrom.Configuration(builder.Configuration));
+// builder.Services.AddSerilog((services, lc) => lc.ReadFrom.Configuration(builder.Configuration));
 
 builder.Services.AddControllers();
 
@@ -54,6 +54,7 @@ builder.Services.AddSwaggerGen(config =>
 
 // DI
 
+// Auto-Mapper
 // Repositories
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
